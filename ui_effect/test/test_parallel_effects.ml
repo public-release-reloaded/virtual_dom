@@ -11,7 +11,7 @@ module Svar = struct
 end
 
 module Degenerate_svar = struct
-  (* the degenerate svar allows multiple resumptions of an effect *)
+  (* the degenerate svar allows multiple resumptions of an effect_ *)
 
   let create () =
     let setter = ref (fun _ -> ()) in
@@ -48,7 +48,7 @@ let%expect_test "Effect.both_parallel" =
   bisimulate_both_boths ~f:(fun both ~expect_diff:_ ->
     let fill_eff1, eff1 = Svar.create () in
     let fill_eff2, eff2 = Svar.create () in
-    let effect =
+    let effect_ =
       let%map a, b =
         both
           (let%map () = eff1 in
@@ -58,23 +58,23 @@ let%expect_test "Effect.both_parallel" =
            print_endline "eff2 done";
            2)
       in
-      printf "effect done: %d %d" a b
+      printf "effect_ done: %d %d" a b
     in
-    Effect.Expert.handle effect ~on_exn:Base.raise;
+    Effect.Expert.handle effect_ ~on_exn:Base.raise;
     fill_eff1 ();
     [%expect {| eff1 done |}];
     fill_eff2 ();
     [%expect
       {|
       eff2 done
-      effect done: 1 2
+      effect_ done: 1 2
       |}])
 ;;
 
 let%expect_test "Effect.both_parallel using let%map syntax" =
   let fill_eff1, eff1 = Svar.create () in
   let fill_eff2, eff2 = Svar.create () in
-  let effect =
+  let effect_ =
     let%map.Effect.Par a =
       let%map () = eff1 in
       print_endline "eff1 done";
@@ -84,23 +84,23 @@ let%expect_test "Effect.both_parallel using let%map syntax" =
       print_endline "eff2 done";
       2
     in
-    printf "effect done: %d %d" a b
+    printf "effect_ done: %d %d" a b
   in
-  Effect.Expert.handle effect ~on_exn:Base.raise;
+  Effect.Expert.handle effect_ ~on_exn:Base.raise;
   fill_eff1 ();
   [%expect {| eff1 done |}];
   fill_eff2 ();
   [%expect
     {|
     eff2 done
-    effect done: 1 2
+    effect_ done: 1 2
     |}]
 ;;
 
 let%expect_test "Effect.both_parallel using let%bind syntax" =
   let fill_eff1, eff1 = Svar.create () in
   let fill_eff2, eff2 = Svar.create () in
-  let effect =
+  let effect_ =
     let%bind.Effect.Par a =
       let%map () = eff1 in
       print_endline "eff1 done";
@@ -110,23 +110,23 @@ let%expect_test "Effect.both_parallel using let%bind syntax" =
       print_endline "eff2 done";
       2
     in
-    return (printf "effect done: %d %d" a b)
+    return (printf "effect_ done: %d %d" a b)
   in
-  Effect.Expert.handle effect ~on_exn:Base.raise;
+  Effect.Expert.handle effect_ ~on_exn:Base.raise;
   fill_eff1 ();
   [%expect {| eff1 done |}];
   fill_eff2 ();
   [%expect
     {|
     eff2 done
-    effect done: 1 2
+    effect_ done: 1 2
     |}]
 ;;
 
 let%expect_test "Effect.both_parallel using let%map syntax - filled in reverse" =
   let fill_eff1, eff1 = Svar.create () in
   let fill_eff2, eff2 = Svar.create () in
-  let effect =
+  let effect_ =
     let%map.Effect.Par a =
       let%map () = eff1 in
       print_endline "eff1 done";
@@ -136,23 +136,23 @@ let%expect_test "Effect.both_parallel using let%map syntax - filled in reverse" 
       print_endline "eff2 done";
       2
     in
-    printf "effect done: %d %d" a b
+    printf "effect_ done: %d %d" a b
   in
-  Effect.Expert.handle effect ~on_exn:Base.raise;
+  Effect.Expert.handle effect_ ~on_exn:Base.raise;
   fill_eff2 ();
   [%expect {| eff2 done |}];
   fill_eff1 ();
   [%expect
     {|
     eff1 done
-    effect done: 1 2
+    effect_ done: 1 2
     |}]
 ;;
 
 let%expect_test "Effect.both_parallel using let%bind syntax - filled in reverse" =
   let fill_eff1, eff1 = Svar.create () in
   let fill_eff2, eff2 = Svar.create () in
-  let effect =
+  let effect_ =
     let%bind.Effect.Par a =
       let%map () = eff1 in
       print_endline "eff1 done";
@@ -162,16 +162,16 @@ let%expect_test "Effect.both_parallel using let%bind syntax - filled in reverse"
       print_endline "eff2 done";
       2
     in
-    return (printf "effect done: %d %d" a b)
+    return (printf "effect_ done: %d %d" a b)
   in
-  Effect.Expert.handle effect ~on_exn:Base.raise;
+  Effect.Expert.handle effect_ ~on_exn:Base.raise;
   fill_eff2 ();
   [%expect {| eff2 done |}];
   fill_eff1 ();
   [%expect
     {|
     eff1 done
-    effect done: 1 2
+    effect_ done: 1 2
     |}]
 ;;
 
@@ -179,7 +179,7 @@ let%expect_test "Effect.both_parallel degenerate" =
   bisimulate_both_boths ~f:(fun both ~expect_diff ->
     let fill_eff1, eff1 = Degenerate_svar.create () in
     let fill_eff2, eff2 = Degenerate_svar.create () in
-    let effect =
+    let effect_ =
       let%map a, b =
         both
           (let%map () = eff1 in
@@ -189,9 +189,9 @@ let%expect_test "Effect.both_parallel degenerate" =
            print_endline "eff2 done";
            2)
       in
-      printf "effect done: %d %d" a b
+      printf "effect_ done: %d %d" a b
     in
-    Effect.Expert.handle effect ~on_exn:Base.raise;
+    Effect.Expert.handle effect_ ~on_exn:Base.raise;
     fill_eff1 ();
     [%expect {| eff1 done |}];
     fill_eff1 ();
@@ -200,7 +200,7 @@ let%expect_test "Effect.both_parallel degenerate" =
     [%expect
       {|
       eff2 done
-      effect done: 1 2
+      effect_ done: 1 2
       |}];
     fill_eff2 ();
     expect_diff ~parallel:(fun () -> [%expect {| |}]) ~normal:(fun () -> [%expect {| |}]);
@@ -214,7 +214,7 @@ let%expect_test "Effect.both_parallel already filled" =
     fill_eff1 ();
     let fill_eff2, eff2 = Svar.create () in
     fill_eff2 ();
-    let effect =
+    let effect_ =
       let%map a, b =
         both
           (let%map () = eff1 in
@@ -224,14 +224,14 @@ let%expect_test "Effect.both_parallel already filled" =
            print_endline "eff2 done";
            2)
       in
-      printf "effect done: %d %d" a b
+      printf "effect_ done: %d %d" a b
     in
-    Effect.Expert.handle effect ~on_exn:Base.raise;
+    Effect.Expert.handle effect_ ~on_exn:Base.raise;
     [%expect
       {|
       eff1 done
       eff2 done
-      effect done: 1 2
+      effect_ done: 1 2
       |}])
 ;;
 
@@ -239,7 +239,7 @@ let%expect_test "Effect.both_parallel out of order" =
   bisimulate_both_boths ~f:(fun both ~expect_diff ->
     let fill_eff1, eff1 = Svar.create () in
     let fill_eff2, eff2 = Svar.create () in
-    let effect =
+    let effect_ =
       let%map a, b =
         both
           (let%map () = eff1 in
@@ -249,9 +249,9 @@ let%expect_test "Effect.both_parallel out of order" =
            print_endline "eff2 done";
            2)
       in
-      printf "effect done: %d %d" a b
+      printf "effect_ done: %d %d" a b
     in
-    Effect.Expert.handle effect ~on_exn:Base.raise;
+    Effect.Expert.handle effect_ ~on_exn:Base.raise;
     fill_eff2 ();
     (* NOTE: This test shows that the effects in [all] are only filled in order, while
        both_parallel allows out-of-order effects to be filled earlier. *)
@@ -264,14 +264,14 @@ let%expect_test "Effect.both_parallel out of order" =
         [%expect
           {|
           eff1 done
-          effect done: 1 2
+          effect_ done: 1 2
           |}])
       ~normal:(fun () ->
         [%expect
           {|
           eff1 done
           eff2 done
-          effect done: 1 2
+          effect_ done: 1 2
           |}]))
 ;;
 
@@ -295,11 +295,11 @@ let%expect_test "Effect.all_parallel" =
       print_endline "eff3 done";
       3
     in
-    let effect =
+    let effect_ =
       let%map all = all [ eff1; eff2; eff3 ] in
       print_s [%message (all : int list)]
     in
-    Effect.Expert.handle effect ~on_exn:Base.raise;
+    Effect.Expert.handle effect_ ~on_exn:Base.raise;
     fill_eff1 ();
     [%expect {| eff1 done |}];
     fill_eff2 ();
@@ -332,11 +332,11 @@ let%expect_test "Effect.all_parallel degenerate" =
       print_endline "eff3 done";
       3
     in
-    let effect =
+    let effect_ =
       let%map all = all [ eff1; eff2; eff3 ] in
       print_s [%message (all : int list)]
     in
-    Effect.Expert.handle effect ~on_exn:Base.raise;
+    Effect.Expert.handle effect_ ~on_exn:Base.raise;
     fill_eff1 ();
     [%expect {| eff1 done |}];
     fill_eff1 ();
@@ -378,11 +378,11 @@ let%expect_test "Effect.all_parallel already filled" =
       print_endline "eff3 done";
       3
     in
-    let effect =
+    let effect_ =
       let%map all = all [ eff1; eff2; eff3 ] in
       print_s [%message (all : int list)]
     in
-    Effect.Expert.handle effect ~on_exn:Base.raise;
+    Effect.Expert.handle effect_ ~on_exn:Base.raise;
     [%expect
       {|
       eff1 done
@@ -412,11 +412,11 @@ let%expect_test "Effect.all_parallel out of order" =
       print_endline "eff3 done";
       3
     in
-    let effect =
+    let effect_ =
       let%map all = all [ eff1; eff2; eff3 ] in
       print_s [%message (all : int list)]
     in
-    Effect.Expert.handle effect ~on_exn:Base.raise;
+    Effect.Expert.handle effect_ ~on_exn:Base.raise;
     fill_eff2 ();
     expect_diff
       ~parallel:(fun () -> [%expect {| eff2 done |}])
@@ -427,7 +427,7 @@ let%expect_test "Effect.all_parallel out of order" =
       ~normal:(fun () -> [%expect {| |}]);
     fill_eff1 ();
     (* NOTE: In the "normal"/non-parallel case, none of the events occurs unless they its
-       previous effect in the list has occurred. *)
+       previous effect_ in the list has occurred. *)
     expect_diff
       ~parallel:(fun () ->
         [%expect
@@ -462,11 +462,11 @@ let%expect_test "Effect.all_parallel_unit sanity check" =
       let%bind () = eff3 in
       Effect.print_s [%message "eff3 done"]
     in
-    let effect =
+    let effect_ =
       let%bind () = all_unit [ eff1; eff2; eff3 ] in
       Effect.print_s [%message "all done!"]
     in
-    Effect.Expert.handle effect ~on_exn:Base.raise;
+    Effect.Expert.handle effect_ ~on_exn:Base.raise;
     fill_eff2 ();
     expect_diff
       ~parallel:(fun () -> [%expect {| "eff2 done" |}])
@@ -477,7 +477,7 @@ let%expect_test "Effect.all_parallel_unit sanity check" =
       ~normal:(fun () -> [%expect {| |}]);
     fill_eff1 ();
     (* NOTE: In the "normal"/non-parallel case, none of the events occurs unless they its
-       previous effect in the list has occurred. *)
+       previous effect_ in the list has occurred. *)
     expect_diff
       ~parallel:(fun () ->
         [%expect
