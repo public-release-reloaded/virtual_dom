@@ -647,7 +647,7 @@ let on_file_input handler =
   on Type_id.event "input" (fun ev ->
     Js.Opt.case ev##.target const_ignore (fun target ->
       Js.Opt.case (Dom_html.CoerceTo.input target) const_ignore (fun target ->
-        handler ev target##.files)))
+        Js.Opt.case target##.files const_ignore (fun files -> handler ev files))))
 ;;
 
 module Always_focus_hook = struct
